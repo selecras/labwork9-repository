@@ -12,7 +12,7 @@ def validate_number(number: str) -> str | None:
     return None
 
 
-def get_phonebook(filename: str="phonebook.json") -> dict:
+def get_phonebook(filename: str = "phonebook.json") -> dict:
     if not isinstance(filename, str):
         raise TypeError("Filename must be string type")
 
@@ -22,13 +22,13 @@ def get_phonebook(filename: str="phonebook.json") -> dict:
     return data
 
 
-def save_phonebook(phonebook: dict, filename: str="phonebook.json") -> bool:
+def save_phonebook(phonebook: dict, filename: str = "phonebook.json") -> bool:
     if not isinstance(phonebook, dict) or not isinstance(filename, str):
         return False
 
     try:
-        with open(filename, 'w', encoding='utf-8') as file:
-            json.dump(phonebook, file, indent=4)
+        with open(filename, "w", encoding="utf-8") as file:
+            json.dump(phonebook, file, indent=4, ensure_ascii=False)
         return True
     except Exception:
         return False
@@ -67,11 +67,10 @@ def find_contact(phonebook: dict, name: str) -> str | None:
     if not isinstance(name, str):
         raise TypeError("Name must be string type")
 
-    contact = phonebook.get(name)
-    return contact
+    return phonebook.get(name)
 
 
-def main():
+def main() -> None:
     print("=== ТЕЛЕФОННАЯ КНИГА ===")
     print("0. Выход")
     print("1. Просмотреть существующие контакты")
@@ -115,9 +114,9 @@ def main():
 
             case "3":
                 name = input("Введите имя: ")
-                while name not in phonebook:
+                if name not in phonebook:
                     print("Контакта не существует")
-                    name = input("Введите имя: ")
+                    continue
                 try:
                     phonebook = delete_contact(phonebook, name)
                 except Exception:
@@ -125,7 +124,8 @@ def main():
 
             case "4":
                 name = input("Введите имя: ")
-                if find_contact(phonebook, name) is not None:
+                number = find_contact(phonebook, name)
+                if number is not None:
                     print(f"{name}: {number}")
                 else:
                     print("Контакт не найден")
@@ -133,9 +133,9 @@ def main():
             case "0":
                 break
 
-        try:
-            save_phonebook(phonebook)
-        except Exception:
+        if save_phonebook(phonebook):
+            print("Телефонная книга сохранена")
+        else:
             print("Ошибка сохранения телефонной книги")
         print()
 
